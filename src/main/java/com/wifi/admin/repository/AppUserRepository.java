@@ -2,11 +2,12 @@ package com.wifi.admin.repository;
 
 import com.wifi.admin.model.User;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
+@Component
 public class AppUserRepository {
     private final JdbcTemplate jdbc;
 
