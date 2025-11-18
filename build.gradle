@@ -5,8 +5,8 @@ plugins {
 }
 
 group = 'com.wifi.admin'
-version = '1.0'
 sourceCompatibility = '17'
+def mainJar = "${project.name}-${project.version}.jar"
 
 repositories {
     mavenCentral()
@@ -38,37 +38,62 @@ tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
 
-task fatJar(type: Jar) {
-    archiveClassifier = 'all'
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-
-    from sourceSets.main.output
-
-    dependsOn configurations.runtimeClasspath
-    from {
-        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
-    }
-    with jar
-
-    manifest {
-        attributes(
-                'Main-Class': 'com.wifi.admin.WiFiDesktopApplication'
-        )
+tasks.register("prepareInstaller") {
+    dependsOn createRuntimeImage
+    // dependsOn bootJar
+    doLast {
+        copy {
+            from("build/libs/${mainJar}")
+            into("${buildDir}/installer")
+        }
+        copy {
+            from("build/resources/main/wifi_admin_app_icon.png")
+            into("${buildDir}/installer")
+        }
     }
 }
 
-task packageExe(type: Exec) {
-    dependsOn fatJar
-    commandLine 'jpackage',
-            '--name', 'WiFiUserAdministratorApp',
-            '--input', 'build/libs',
-            '--main-jar', 'WiFiUserAdministrator.jar',
-            '--main-class', 'com.wifi.admin.WiFiDesktopApplication',
-            '--type', 'exe',
-            '--app-version', '1.0',
-            '--win-shortcut',
-            '--win-menu',
-            '--icon', 'src/main/resources/wifi_admin_app_icon.ico'
+tasks.register("createInstaller", Exec) {
+    dependsOn "prepareInstaller"
+
+    // Location of jpackage inside JDK
+    def jpackage = "${System.getenv("JAVA_HOME")}/bin/jpackage.exe"
+
+    if (!file(jpackage).exists()) {
+        throw new GradleException("jpackage not found. Ensure JAVA_HOME points to JDK 17+.")
+    }
+
+    workingDir "${buildDir}/installer"
+
+    // Build EXE installer
+    commandLine jpackage,
+            "--type", "exe",
+            "--name", "${project.name}",
+            "--app-version", "${project.version}",
+            "--input", "./",
+            "--main-jar", mainJar,
+            "--main-class", "com.wifi.admin.WiFiDesktopApplication",
+            "--runtime-image", "${buildDir}/runtime",
+            "--win-menu",
+            "--win-shortcut",
+            "--win-dir-chooser",
+            "--win-menu-group", "WiFi Tools",
+            "--description", "WiFi User Administrator Desktop Application",
+            "--vendor", "Dmytro Muravov",
+            "--icon", "wifi_admin_app_icon.png",
+            "--verbose",
+            "--win-per-user-install"
+
+    // Optional alternative:
+    // "--win-console" for console output (if debugging)
 }
 
+tasks.register("createRuntimeImage", Exec) {
+    dependsOn bootJar
+    def jlink = "${System.getenv("JAVA_HOME")}/bin/jlink.exe"
+
+    commandLine jlink,
+            "--add-modules", "java.base,java.desktop,java.sql",
+            "--output", "${buildDir}/runtime"
+}
 
