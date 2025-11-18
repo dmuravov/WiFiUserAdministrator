@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+
+<configuration scan="true" scanPeriod="15 seconds">
+    <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
+    <import class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy"/>
+    <import class="ch.qos.logback.core.rolling.RollingFileAppender"/>
+    <import class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy"/>
+
+    <appender name="FILE" class="RollingFileAppender">
+        <file>WiFiDesktopApplication.log</file>
+        <rollingPolicy class="FixedWindowRollingPolicy">
+            <fileNamePattern>WiFiDesktopApplication.%i.log.zip</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>3</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="SizeBasedTriggeringPolicy">
+            <maxFileSize>500MB</maxFileSize>
+        </triggeringPolicy>
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d [%t] %-5level %c{1}:%L - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d [%t] %-5level %c{1}:%L - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="com.wifi" level="INFO" />
+    <logger name="org.springframework" level="INFO" />
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>

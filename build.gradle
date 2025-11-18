@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.2'
+    id 'io.spring.dependency-management' version '1.1.5'
+}
+
+group = 'com.wifi.admin'
+version = '1.0'
+sourceCompatibility = '17'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    compileOnly "org.projectlombok:lombok:1.18.36"
+    annotationProcessor "org.projectlombok:lombok:1.18.36"
+
+    // BCrypt password hashing
+    implementation 'org.springframework.security:spring-security-crypto:6.3.0'
+
+    // SQLite driver
+    implementation 'org.xerial:sqlite-jdbc:3.44.1.0'
+}
+
+jar {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    manifest {
+        attributes(
+                'Main-Class': 'com.wifi.admin.WiFiDesktopApplication'
+        )
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+task fatJar(type: Jar) {
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+    from sourceSets.main.output
+
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    with jar
+
+    manifest {
+        attributes(
+                'Main-Class': 'com.wifi.admin.WiFiDesktopApplication'
+        )
+    }
+}
+
+task packageExe(type: Exec) {
+    dependsOn fatJar
+    commandLine 'jpackage',
+            '--name', 'WiFiUserAdministratorApp',
+            '--input', 'build/libs',
+            '--main-jar', 'WiFiUserAdministrator.jar',
+            '--main-class', 'com.wifi.admin.WiFiDesktopApplication',
+            '--type', 'exe',
+            '--app-version', '1.0',
+            '--win-shortcut',
+            '--win-menu',
+            '--icon', 'src/main/resources/wifi_admin_app_icon.ico'
+}
+
+
