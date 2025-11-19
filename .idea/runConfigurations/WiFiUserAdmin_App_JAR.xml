@@ -1,8 +1,8 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="WiFiUserAdmin-App JAR" type="JarApplication">
     <option name="JAR_PATH" value="$PROJECT_DIR$/build/libs/WiFiUserAdministrator-1.0.jar" />
-    <option name="VM_PARAMETERS" value="-Djava.awt.headless=false" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="VM_PARAMETERS" value="-Djava.awt.headless=false -Dspring.datasource.url=jdbc:sqlite:./build/appdata_encrypted.sqlite" />
+    <option name="WORKING_DIRECTORY" value="C:\Development\WiFiUserAdmnistrator\WiFiUserAdministrator" />
     <option name="ALTERNATIVE_JRE_PATH" />
     <method v="2" />
   </configuration>
