@@ -43,11 +43,17 @@ tasks.register("prepareInstaller") {
     // dependsOn bootJar
     doLast {
         def installerDir = file("${buildDir}/installer")
+        def dataDir = file("${installerDir}/data")
 
         installerDir.mkdirs()
+        dataDir.mkdirs()
 
         copy {
             from("build/libs/${mainJar}")
+            into(installerDir)
+        }
+        copy {
+            from("build/resources/main/wifi_admin_app_icon.ico")
             into(installerDir)
         }
     }
@@ -68,18 +74,18 @@ tasks.register("createInstaller", Exec) {
     // Build EXE installer
     commandLine jpackage,
             "--type", "exe",
-            "--name", "${project.name}",
+            "--name", "WiFi-User Administrator",
             "--app-version", "${project.version}",
             "--input", "./",
             "--main-jar", "${mainJar}",
             "--runtime-image", "${buildDir}/runtime",
             "--java-options", "-Djava.awt.headless=false",
-            "--java-options", "-Djava.io.tmpdir=./app",
             "--win-menu",
             "--win-shortcut",
             "--win-dir-chooser",
             "--win-menu-group", "WiFi Tools",
-            "--description", "WiFi User Administrator",
+            "--description", "Administrator Tool for granting Inernet access via the local WiFi-network",
+            "--icon", "wifi_admin_app_icon.ico",
             "--verbose",
             "--win-per-user-install"
 

@@ -8,14 +8,14 @@
     <import class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy"/>
 
     <appender name="FILE" class="RollingFileAppender">
-        <file>WiFiDesktopApplication.log</file>
+        <file>logs/WiFiDesktopApplication.log</file>
         <rollingPolicy class="FixedWindowRollingPolicy">
-            <fileNamePattern>WiFiDesktopApplication.%i.log.zip</fileNamePattern>
+            <fileNamePattern>logs/WiFiDesktopApplication.%i.log.zip</fileNamePattern>
             <minIndex>1</minIndex>
             <maxIndex>3</maxIndex>
         </rollingPolicy>
         <triggeringPolicy class="SizeBasedTriggeringPolicy">
-            <maxFileSize>500MB</maxFileSize>
+            <maxFileSize>50MB</maxFileSize>
         </triggeringPolicy>
         <encoder class="PatternLayoutEncoder">
             <pattern>%d [%t] %-5level %c{1}:%L - %msg%n</pattern>
